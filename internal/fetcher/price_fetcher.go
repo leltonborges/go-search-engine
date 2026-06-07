@@ -5,30 +5,43 @@ import (
 	"sync"
 	"time"
 
+	"search-engine/internal/models"
+
 	"github.com/shopspring/decimal"
 )
 
-func FetchPriceFromSite1() decimal.Decimal {
+func FetchPriceFromSite1() models.PriceDetail {
 	randSleep()
 
-	return decimal.NewFromFloat(rand.Float64() * 100)
+	return models.PriceDetail{
+		StoreName: "Demo #1",
+		Price:     decimal.NewFromFloat(rand.Float64() * 100),
+		Time:      time.Now(),
+	}
 }
 
-func FetchPriceFromSite2() decimal.Decimal {
+func FetchPriceFromSite2() models.PriceDetail {
+	randSleep()
+	return models.PriceDetail{
+		StoreName: "Demo #2",
+		Price:     decimal.NewFromFloat(rand.Float64() * 100),
+		Time:      time.Now(),
+	}
+}
+
+func FetchPriceFromSite3() models.PriceDetail {
 	randSleep()
 
-	return decimal.NewFromFloat(rand.Float64() * 100)
+	return models.PriceDetail{
+		StoreName: "Demo #3",
+		Price:     decimal.NewFromFloat(rand.Float64() * 100),
+		Time:      time.Now(),
+	}
 }
 
-func FetchPriceFromSite3() decimal.Decimal {
-	randSleep()
-
-	return decimal.NewFromFloat(rand.Float64() * 100)
-}
-
-func FetchPrices(priceChannel chan<- decimal.Decimal) {
+func FetchPrices(priceChannel chan<- models.PriceDetail) {
 	var wg sync.WaitGroup
-	wg.Add(3)
+	wg.Add(4)
 	go func() {
 		defer wg.Done()
 		priceChannel <- FetchPriceFromSite1()
@@ -45,6 +58,11 @@ func FetchPrices(priceChannel chan<- decimal.Decimal) {
 	}()
 
 	go func() {
+		defer wg.Done()
+		fetchAndSendMultiPrices(priceChannel)
+	}()
+
+	go func() {
 		wg.Wait()
 		close(priceChannel)
 	}()
@@ -54,4 +72,27 @@ func FetchPrices(priceChannel chan<- decimal.Decimal) {
 func randSleep() {
 	n := rand.Intn(5) + 1
 	time.Sleep(time.Duration(n) * time.Second)
+}
+
+func randPrices() decimal.Decimal {
+	randSleep()
+	n := rand.Float64()
+	return decimal.NewFromFloat(n * 100)
+}
+
+func fetchAndSendMultiPrices(priceChannel chan<- models.PriceDetail) {
+
+	prices := []decimal.Decimal{
+		randPrices(),
+		randPrices(),
+		randPrices(),
+	}
+
+	for _, price := range prices {
+		priceChannel <- models.PriceDetail{
+			StoreName: "Demo #5",
+			Price:     price,
+			Time:      time.Now(),
+		}
+	}
 }
