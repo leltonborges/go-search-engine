@@ -6,7 +6,7 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-func ShowPriceAVG(priceChannel chan decimal.Decimal) {
+func ShowPriceAVG(priceChannel <-chan decimal.Decimal) {
 	var totalPrice decimal.Decimal
 	var count int32 = 0
 	for p := range priceChannel {
